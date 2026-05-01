@@ -1,0 +1,67 @@
+schema_version: "1.0"
+name: suelo
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Suelo
+  en: Soil
+description:
+  es: Captura, interpretación y monitoreo temporal de análisis de suelo. Salud de suelo y compactación.
+  en: Capture, interpretation and temporal monitoring of soil analyses. Soil health and compaction.
+license: Proprietary
+repository_url: https://github.com/Agromeda/extensions-official-suelo
+categories: [soils_nutrition, reporting]
+min_app_version: "2.0.0"
+target_size_kb_max: 2048
+permissions:
+  - read:active_parcel
+  - read:milpa_history
+  - write:parcel_meta
+  - write:activity_log
+  - device:camera
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+pricing:
+  model: free
+contributes:
+  sidebar_entries:
+    - id: suelo_main
+      label: { es: Suelo, en: Soil }
+      icon: terrain
+      route: /suelo
+      order: 40
+  screens:
+    - id: suelo_dashboard
+      route: /suelo
+      runtime: declarative
+      entry: ui/dashboard.yaml
+    - id: suelo_form
+      route: /suelo/nuevo
+      runtime: declarative
+      entry: ui/form.yaml
+    - id: suelo_detail
+      route: /suelo/:analysisId
+      runtime: declarative
+      entry: ui/detail.yaml
+    - id: suelo_temporal
+      route: /suelo/temporal/:parcelId
+      runtime: declarative
+      entry: ui/temporal.yaml
+  milpa_topics:
+    - knowledge/interpretacion-suelo.milpa-pack.yaml
+    - knowledge/salud-suelo.milpa-pack.yaml
+  calculators:
+    - id: soil_health_v1
+      runtime: wasm
+      entry: wasm/soil_health.wasm
+      inputs:
+        - { name: ph, type: number }
+        - { name: ec_ds_m, type: number }
+        - { name: om_pct, type: number }
+        - { name: cic_meq_100g, type: number }
+      outputs:
+        - { name: health_index, type: number }
+        - { name: texture_class, type: string }
+        - { name: compaction_risk, type: string }
+        - { name: priority_corrections, type: array }
